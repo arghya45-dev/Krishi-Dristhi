@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Drishti - AI-Powered Crop Yield Prediction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .swoop-divider {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+        .swoop-divider svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 150px;
+        }
+        .swoop-divider .shape-fill {
+            fill: #f9fafb; /* bg-gray-50 */
+        }
+        
+        #mic-button.listening .pulse-ring {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+        }
+        
+        /* Smoother Loader Styles */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-in-out; /* Slower, smoother fade-out */
+        }
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loader-content {
+            text-align: center;
+            animation: fadeIn 1s ease-out; /* Gentle fade-in for the content */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #16a34a; /* green-600 */
+            animation: breath 2.5s ease-in-out infinite; /* New smoother animation */
+        }
+        @keyframes breath {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.03);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- Page Loader -->
+    <div id="loader">
+        <div class="loader-content">
+            <p class="loader-text">KrishiDristhi</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <svg class="h-10 w-10 text-green-600" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20.5 10.31a9.5 9.5 0 1 0-11.81 9.13c.48.24.98.42 1.5.56a9.5 9.5 0 0 0 10.31-9.69zm-11.45 4.38a7.5 7.5 0 1 1 8.3-8.3 7.5 7.5 0 0 1-8.3 8.3z"/>
+                    <path d="M11.5 8.5h-1v1h1zm-2 2h-1v1h1zm-2 2h-1v1h1zm11-4h1v-1h-1zm-2-2h1v-1h-1zm-2-2h1v-1h-1zM11 13a2 2 0 1 1-2-2 2 2 0 0 1 2 2z"/>
+                    <path d="M12.5 2.5a1 1 0 0 0-1-1 7.5 7.5 0 0 0-7.43 6.42 1 1 0 1 0 1.94.48 5.5 5.5 0 0 1 5.49-4.82 1 1 0 0 0 1-1.08z"/>
+                </svg>
+                <h1 class="text-2xl font-bold text-gray-800" data-translate-key="appName">Krishi Drishti</h1>
+            </div>
+            <div class="flex items-center">
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#features-ui" class="text-gray-600 hover:text-green-600" data-translate-key="navFeatures">Features</a>
+                    <a href="#benefits" class="text-gray-600 hover:text-green-600" data-translate-key="navBenefits">Benefits</a>
+                    <div class="relative" id="language-dropdown-container">
+                        <button id="language-button" class="flex items-center text-gray-600 hover:text-green-600">
+                            <svg class="h-5 w-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9V3m0 18a9 9 0 009-9m-9 9a9 9 0 00-9-9"></path></svg>
+                            <span id="selected-language">English</span>
+                             <svg class="h-4 w-4 ml-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="language-options" class="hidden absolute right-0 mt-2 py-2 w-40 bg-white rounded-lg shadow-xl z-50">
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-green-100" data-lang="en">English</a>
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-green-100" data-lang="hi">हिन्दी (Hindi)</a>
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-green-100" data-lang="bn">বাংলা (Bengali)</a>
+                        </div>
+                    </div>
+                </nav>
+                <a href="#" class="ml-6 bg-green-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300" data-translate-key="getStarted">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main>
+        <div class="relative bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2832&auto=format&fit=crop');">
+            <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+            <div class="relative container mx-auto px-6 py-20 md:py-32 text-center">
+                <h2 class="text-4xl md:text-6xl font-extrabold text-white leading-tight" data-translate-key="heroTitle">
+                    Empowering Farmers with <span class="text-green-400">AI-Powered Insights</span>
+                </h2>
+                <p class="mt-6 text-lg md:text-xl text-green-100 max-w-3xl mx-auto" data-translate-key="heroSubtitle">
+                    Krishi Drishti provides accurate crop yield predictions and personalized recommendations to help you make smarter, data-driven farming decisions for a bountiful harvest.
+                </p>
+                <div class="mt-10">
+                    <a href="#features-ui" class="bg-green-600 text-white font-semibold px-8 py-3 rounded-full text-lg hover:bg-green-700 transition duration-300 transform hover:scale-105" data-translate-key="exploreFeatures">Explore Features</a>
+                </div>
+            </div>
+            <div class="swoop-divider">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Voice Assistant Section -->
+        <section id="voice-assistant" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6 text-center">
+                <h3 class="text-3xl font-bold text-gray-800" data-translate-key="voiceTitle">Have a Question? Just Ask.</h3>
+                <p class="text-gray-600 mt-4 text-lg max-w-2xl mx-auto" data-translate-key="voiceSubtitle">No need to type. Just press the button and speak your problem in your own language.</p>
+                <div class="mt-8">
+                    <button id="mic-button" class="relative bg-green-600 text-white rounded-full h-32 w-32 flex items-center justify-center mx-auto shadow-lg transition-transform transform hover:scale-105">
+                        <div class="absolute inset-0 bg-green-500 rounded-full pulse-ring opacity-75"></div>
+                        <svg class="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                    </button>
+                    <p id="mic-status" class="mt-4 text-gray-500 font-medium" data-translate-key="micStatus">Click to Speak</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features UI Section -->
+        <section id="features-ui" class="py-20 bg-white">
+             <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h3 class="text-4xl font-bold text-gray-800" data-translate-key="featuresTitle">A Look Inside Krishi Drishti</h3>
+                    <p class="text-gray-600 mt-4 text-lg" data-translate-key="featuresSubtitle">An interactive preview of your personalized farming dashboard.</p>
+                </div>
+
+                <div class="max-w-7xl mx-auto">
+                    <!-- Tab buttons -->
+                    <div class="mb-4 border-b border-gray-200">
+                         <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="featureTabs">
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="dashboard" data-translate-key="tabDashboard">Dashboard</button></li>
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="weather" data-translate-key="tabWeather">Weather</button></li>
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="advisory" data-translate-key="tabAdvisory">Advisory</button></li>
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="market" data-translate-key="tabMarket">Market</button></li>
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="insurance" data-translate-key="tabInsurance">Insurance</button></li>
+                            <li class="mr-2"><button class="tab-button inline-block p-4 border-b-2 rounded-t-lg" data-tab="community" data-translate-key="tabCommunity">Community</button></li>
+                        </ul>
+                    </div>
+                     <!-- Tab content -->
+                    <div class="bg-gray-50 p-4 sm:p-8 rounded-lg shadow-inner">
+                        <div id="dashboard" class="tab-content">
+                            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                                <div class="lg:col-span-3">
+                                    <h4 class="text-2xl font-bold text-gray-800 mb-4">Farmer Dashboard</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                                        <div class="bg-white p-6 rounded-xl shadow-lg"><h5 class="text-lg font-semibold text-gray-700 mb-4">Predicted Yield (Rice)</h5><p class="text-4xl font-bold text-green-600">4.5 <span class="text-2xl">T/ha</span></p><p class="text-gray-500 mt-2">+12.5% vs. regional average</p></div>
+                                        <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col items-center justify-center"><h5 class="text-lg font-semibold text-gray-700">Crop Health</h5><div class="relative w-28 h-28 mt-2"><svg class="w-full h-full" viewBox="0 0 36 36"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e6e6e6" stroke-width="3.8"></path><path class="text-green-500" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.8" stroke-dasharray="92, 100"></path></svg><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"><span class="text-3xl font-bold text-green-500">92%</span></div></div><p class="text-sm text-gray-500 mt-1">Excellent</p></div>
+                                        <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col items-center justify-center"><h5 class="text-lg font-semibold text-gray-700">Soil Moisture</h5><div class="relative w-28 h-28 mt-2"><svg class="w-full h-full" viewBox="0 0 36 36"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e6e6e6" stroke-width="3.8"></path><path class="text-blue-600" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.8" stroke-dasharray="38, 100"></path></svg><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"><span class="text-3xl font-bold text-blue-600">38%</span></div></div><p class="text-sm text-gray-500 mt-1">Optimal</p></div>
+                                        <div class="bg-white p-6 rounded-xl shadow-lg md:col-span-2 xl:col-span-3"><h5 class="text-lg font-semibold text-gray-700 mb-3">Soil Nutrients (NPK)</h5><div class="space-y-3"><div class="flex items-center"><span class="w-16 font-bold text-gray-600">Nitrogen</span><div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-green-500 h-4 rounded-full" style="width: 75%"></div></div><span class="w-16 text-right text-green-600 font-semibold">Good</span></div><div class="flex items-center"><span class="w-16 font-bold text-gray-600">Phosphorus</span><div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-yellow-500 h-4 rounded-full" style="width: 50%"></div></div><span class="w-16 text-right text-yellow-600 font-semibold">Medium</span></div><div class="flex items-center"><span class="w-16 font-bold text-gray-600">Potassium</span><div class="w-full bg-gray-200 rounded-full h-4"><div class="bg-green-500 h-4 rounded-full" style="width: 80%"></div></div><span class="w-16 text-right text-green-600 font-semibold">Good</span></div></div></div>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1"><div class="bg-white p-6 rounded-xl shadow-lg h-full"><h5 class="text-lg font-semibold text-gray-700 mb-4">Your Farm Plot</h5><iframe class="rounded-lg w-full h-32" src="https://maps.google.com/maps?q=22.71,88.38&hl=en&z=14&amp;output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><p class="text-sm text-gray-600 mt-4"><strong>Location:</strong> Khardaha, WB</p><p class="text-sm text-gray-600"><strong>Size:</strong> 2.5 Hectares</p><p class="text-sm text-gray-600"><strong>Soil Type:</strong> Alluvial</p><hr class="my-4"><h5 class="text-lg font-semibold text-gray-700 mb-3">This Week's Tasks</h5><ul class="space-y-2 text-sm"><li class="flex items-center"><input type="checkbox" checked class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500" disabled><span class="ml-2 text-gray-500 line-through">Scout for pests</span></li><li class="flex items-center"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"><span class="ml-2 text-gray-800">Apply Phosphorus supplement</span></li><li class="flex items-center"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"><span class="ml-2 text-gray-800">Check irrigation channels</span></li></ul></div></div>
+                            </div>
+                        </div>
+                        <div id="weather" class="tab-content hidden"><h4 class="text-2xl font-bold text-gray-800 mb-4">Weather Details - Khardaha, West Bengal</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="bg-white p-6 rounded-xl shadow-lg text-center"><h5 class="text-lg font-semibold text-gray-700">Now</h5><div class="flex items-center justify-center my-2"><img src="https://openweathermap.org/img/wn/01d@2x.png" class="h-20 w-20" alt="Clear sky icon"><p class="text-6xl font-bold text-gray-800 ml-4">31°C</p></div><p class="text-gray-600">Clear Skies</p><p class="text-sm text-gray-500">Feels like 34°C</p></div><div class="bg-white p-6 rounded-xl shadow-lg"><h5 class="text-lg font-semibold text-gray-700 mb-2">Today's Forecast</h5><ul class="space-y-2 text-gray-600"><li class="flex justify-between"><span>Humidity:</span><span class="font-medium text-gray-800">75%</span></li><li class="flex justify-between"><span>Wind:</span><span class="font-medium text-gray-800">12 km/h SW</span></li><li class="flex justify-between"><span>Rain Chance:</span><span class="font-medium text-gray-800">10%</span></li><li class="flex justify-between"><span>Sunrise:</span><span class="font-medium text-gray-800">5:15 AM</span></li><li class="flex justify-between"><span>Sunset:</span><span class="font-medium text-gray-800">6:10 PM</span></li></ul></div></div><div class="bg-white p-6 rounded-xl shadow-lg mt-6"><h5 class="text-lg font-semibold text-gray-700 mb-4">7-Day Forecast</h5><div class="divide-y divide-gray-200"><div class="grid grid-cols-4 gap-2 items-center py-2 text-sm sm:text-base"><span class="font-medium text-gray-800">Tue</span><span class="flex items-center text-gray-600"><img src="https://openweathermap.org/img/wn/01d.png" class="h-6 w-6 mr-1" alt="Clear">Clear</span><span class="text-gray-800">32°/27°</span><span class="text-right text-gray-600">10% 🌧️</span></div><div class="grid grid-cols-4 gap-2 items-center py-2 text-sm sm:text-base"><span class="font-medium text-gray-800">Wed</span><span class="flex items-center text-gray-600"><img src="https://openweathermap.org/img/wn/02d.png" class="h-6 w-6 mr-1" alt="Clouds">Partly Cloudy</span><span class="text-gray-800">31°/26°</span><span class="text-right text-gray-600">20% 🌧️</span></div><div class="grid grid-cols-4 gap-2 items-center py-2 text-sm sm:text-base"><span class="font-medium text-gray-800">Thu</span><span class="flex items-center text-gray-600"><img src="https://openweathermap.org/img/wn/03d.png" class="h-6 w-6 mr-1" alt="Clouds">Cloudy</span><span class="text-gray-800">30°/26°</span><span class="text-right text-gray-600">40% 🌧️</span></div><div class="grid grid-cols-4 gap-2 items-center py-2 text-sm sm:text-base"><span class="font-medium text-gray-800">Fri</span><span class="flex items-center text-gray-600"><img src="https://openweathermap.org/img/wn/10d.png" class="h-6 w-6 mr-1" alt="Rain">Rain</span><span class="text-gray-800">29°/25°</span><span class="text-right text-gray-600">80% 🌧️</span></div></div></div></div>
+                        <div id="advisory" class="tab-content hidden"><h4 class="text-2xl font-bold text-gray-800 mb-4">Personalized Advisory</h4><p class="text-gray-600 mb-6">Get AI-driven advice or consult a specialized agent by providing details about your farm's condition.</p><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between"><div><div class="flex items-center text-blue-600 mb-3"><svg class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-12v4m-2-2h4m5 4v4m-2-2h4M5 3a2 2 0 00-2 2v1h16V5a2 2 0 00-2-2H5zm14 4H5v11a2 2 0 002 2h10a2 2 0 002-2V7z"></path></svg><h5 class="text-xl font-semibold">Irrigation</h5></div><p class="text-gray-600 mb-4"><strong>AI Tip:</strong> Soil moisture is optimal. No irrigation required for the next 3 days.</p></div><button onclick="openModal('irrigationModal')" class="w-full mt-4 bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">Consult Agent</button></div><div class="bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between"><div><div class="flex items-center text-green-600 mb-3"><svg class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg><h5 class="text-xl font-semibold">Fertilization</h5></div><p class="text-gray-600 mb-4"><strong>AI Tip:</strong> Phosphorus levels are low. Apply DAP (50 kg/ha).</p></div><button onclick="openModal('fertilizationModal')" class="w-full mt-4 bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">Consult Agent</button></div><div class="bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between"><div><div class="flex items-center text-red-600 mb-3"><svg class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg><h5 class="text-xl font-semibold">Pest & Disease</h5></div><p class="text-gray-600 mb-4"><strong>AI Tip:</strong> Conditions favorable for Stem Borer. Monitor your field.</p></div><button onclick="openModal('pestModal')" class="w-full mt-4 bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Consult Agent</button></div></div></div>
+                        <div id="market" class="tab-content hidden"><h4 class="text-2xl font-bold text-gray-800 mb-4">Market Linkage - Rice Prices</h4><div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="bg-white p-6 rounded-xl shadow-lg"><h5 class="text-lg font-semibold text-gray-700 mb-4">Nearby Markets (Mandi)</h5><div class="space-y-3"><div class="p-3 bg-gray-50 rounded-lg border"><div class="flex justify-between items-center"><p class="font-semibold text-gray-800">Barasat Market</p><p class="text-green-600 font-bold">₹2,150 / Quintal</p></div><p class="text-sm text-gray-500">15 km away</p></div><div class="p-3 bg-gray-50 rounded-lg border"><div class="flex justify-between items-center"><p class="font-semibold text-gray-800">Sodepur Wholesale</p><p class="text-green-600 font-bold">₹2,125 / Quintal</p></div><p class="text-sm text-gray-500">8 km away</p></div><div class="p-3 bg-gray-50 rounded-lg border"><div class="flex justify-between items-center"><p class="font-semibold text-gray-800">Madhyamgram Agri Hub</p><p class="text-green-600 font-bold">₹2,100 / Quintal</p></div><p class="text-sm text-gray-500">22 km away</p></div></div></div><div class="bg-white p-6 rounded-xl shadow-lg"><h5 class="text-lg font-semibold text-gray-700 mb-4">Market Locations</h5><img src="https://placehold.co/600x400/e0e7ff/4338ca?text=Map+of+Local+Markets" alt="Map of local markets" class="rounded-lg w-full h-48 object-cover"></div></div></div>
+                        <div id="insurance" class="tab-content hidden"><h4 class="text-2xl font-bold text-gray-800 mb-4">Crop Insurance Assistance</h4><p class="text-gray-600 mb-6">Leverage your farm's data for easier access to insurance and faster claim processing.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-xl shadow-lg"><div><h5 class="text-xl font-semibold text-gray-700 mb-2">Data-Driven Risk Assessment</h5><p class="text-gray-600 mb-4">Provide insurers with accurate, real-time data on crop health, soil quality, and weather patterns from your farm to get better premium rates.</p><h5 class="text-xl font-semibold text-gray-700 mb-2">Streamlined Claims</h5><p class="text-gray-600">In case of crop loss, use historical data and reports from Krishi Drishti as verifiable proof to accelerate your insurance claims.</p><button class="mt-6 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-300">Connect with an Insurer</button></div><img src="https://placehold.co/600x400/c7d2fe/312e81?text=Insurance+Partners" alt="Insurance Partners" class="rounded-lg h-64 w-full object-cover"></div></div>
+                        <div id="community" class="tab-content hidden"><h4 class="text-2xl font-bold text-gray-800 mb-4">Community Forum</h4><div class="flex flex-col sm:flex-row gap-4 mb-6"><div class="relative flex-grow"><input type="text" placeholder="Search topics..." class="w-full p-2 pl-10 border border-gray-300 rounded-lg"><svg class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></div><div class="flex items-center gap-2 flex-shrink-0"><select class="p-2 border border-gray-300 rounded-lg"><option>Latest</option><option>Trending</option><option>Unanswered</option></select><button onclick="openModal('askQuestionModal')" class="bg-green-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-green-700">Ask Question</button></div></div><div class="space-y-4"><div class="bg-white p-4 rounded-xl shadow-lg flex items-start space-x-4"><img src="https://placehold.co/48x48/dcfce7/166534?text=RK" alt="User Avatar" class="rounded-full flex-shrink-0 h-12 w-12 object-cover"><div class="flex-grow"><a href="#" class="font-semibold text-lg text-green-700 hover:underline">Best practices for dealing with rice blast disease?</a><p class="text-sm text-gray-500">Posted by Ramesh Kumar • 2 hours ago</p><div class="flex items-center text-sm text-gray-500 mt-2 gap-4"><span>▲ 12 Upvotes</span><span>3 Replies</span><span>45 Views</span></div></div></div><div class="bg-white p-4 rounded-xl shadow-lg flex items-start space-x-4"><img src="https://placehold.co/48x48/fee2e2/991b1b?text=SP" alt="User Avatar" class="rounded-full flex-shrink-0 h-12 w-12 object-cover"><div class="flex-grow"><a href="#" class="font-semibold text-lg text-green-700 hover:underline">New government subsidy for drip irrigation - anyone applied?</a><p class="text-sm text-gray-500">Posted by Sunita Patil • 1 day ago</p><div class="flex items-center text-sm text-gray-500 mt-2 gap-4"><span>▲ 34 Upvotes</span><span>8 Replies</span><span>120 Views</span></div></div></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SMS Alert Section -->
+        <section class="bg-gray-50 py-20">
+            <div class="container mx-auto px-6">
+                 <div class="bg-white p-8 rounded-lg shadow-lg flex flex-col md:flex-row items-center gap-8">
+                     <div class="text-center md:text-left flex-1">
+                         <h3 class="text-3xl font-bold text-gray-800" data-translate-key="smsTitle">Stay Informed, Even Offline</h3>
+                         <p class="text-gray-600 mt-4 text-lg" data-translate-key="smsSubtitle">Receive critical alerts and advisories directly on your mobile phone via SMS, ensuring you never miss an important update, even without an internet connection.</p>
+                     </div>
+                     <div class="flex-shrink-0">
+                         <img src="https://placehold.co/300x200/dcfce7/166534?text=SMS+Alerts" alt="SMS on a phone" class="rounded-lg">
+                     </div>
+                 </div>
+            </div>
+        </section>
+        
+        <!-- Benefits Section -->
+        <section id="benefits" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16"><h3 class="text-4xl font-bold text-gray-800" data-translate-key="benefitsTitle">Benefits for Your Farm</h3><p class="text-gray-600 mt-4 text-lg" data-translate-key="benefitsSubtitle">Experience tangible improvements in every aspect of your farming.</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-md text-center"><h4 class="text-2xl font-semibold text-green-600 mb-3" data-translate-key="benefitEconomic">Economic</h4><ul class="text-gray-600 space-y-2"><li data-translate-key="benefitEconomic1">✓ Increase productivity by 10-20%</li><li data-translate-key="benefitEconomic2">✓ Reduce resource costs</li><li data-translate-key="benefitEconomic3">✓ Improve market planning</li></ul></div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-md text-center"><h4 class="text-2xl font-semibold text-blue-600 mb-3" data-translate-key="benefitEnvironmental">Environmental</h4><ul class="text-gray-600 space-y-2"><li data-translate-key="benefitEnvironmental1">✓ Promote water conservation</li><li data-translate-key="benefitEnvironmental2">✓ Minimize chemical usage</li><li data-translate-key="benefitEnvironmental3">✓ Support sustainable farming</li></ul></div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-md text-center"><h4 class="text-2xl font-semibold text-purple-600 mb-3" data-translate-key="benefitSocial">Social</h4><ul class="text-gray-600 space-y-2"><li data-translate-key="benefitSocial1">✓ Empowerment through data</li><li data-translate-key="benefitSocial2">✓ Reduce farmer stress</li><li data-translate-key="benefitSocial3">✓ Enhance community resilience</li></ul></div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-md text-center"><h4 class="text-2xl font-semibold text-yellow-600 mb-3" data-translate-key="benefitEducational">Educational</h4><ul class="text-gray-600 space-y-2"><li data-translate-key="benefitEducational1">✓ Learn sustainable practices</li><li data-translate-key="benefitEducational2">✓ Access training materials</li><li data-translate-key="benefitEducational3">✓ Share knowledge with peers</li></ul></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="bg-green-600">
+            <div class="container mx-auto px-6 py-20 text-center">
+                <h3 class="text-4xl font-bold text-white" data-translate-key="ctaTitle">Ready to Transform Your Farming?</h3>
+                <p class="text-green-100 mt-4 text-lg max-w-2xl mx-auto" data-translate-key="ctaSubtitle">Join Krishi Drishti today and take the first step towards a more predictable and profitable future.</p>
+                <div class="mt-8">
+                    <a href="#" class="bg-white text-green-600 font-bold px-8 py-4 rounded-full text-lg hover:bg-gray-100 transition duration-300 transform hover:scale-105" data-translate-key="signUpNow">Sign Up Now</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+     <!-- Floating Chatbot Button -->
+    <button onclick="openModal('chatbotModal')" class="fixed bottom-6 right-6 bg-green-600 text-white p-4 rounded-full shadow-lg hover:bg-green-700 transition duration-300 z-50">
+        <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.006 3 11.5c0 2.581 1.513 4.849 3.75 6.375m1.5-2.625c.375-.125.75-.25 1.125-.375m-1.125.375a.75.75 0 00-1.125.375M12 20.25c-4.97 0-9-3.694-9-8.25s4.03-8.25 9-8.25 9 3.694 9 8.25c0 1.29-.333 2.5-.904 3.5m-.904 3.5a.75.75 0 001.125.375m-1.125-.375c-.375.125-.75.25-1.125.375m-1.125-.375M12 20.25c.375 0 .75-.04 1.125-.125m-1.125.125a.75.75 0 00-1.125-.125M12 20.25c-.375 0-.75-.04-1.125-.125m-1.125.125a.75.75 0 001.125-.125" /></svg>
+    </button>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-4 md:mb-0"><h4 class="text-xl font-bold" data-translate-key="appName">Krishi Drishti</h4><p class="text-gray-400" data-translate-key="footerSlogan">AI-Powered Farming Solutions</p></div>
+                <div class="text-center"><p data-translate-key="footerRights">&copy; 2025 Team Devengers. All Rights Reserved.</p></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="irrigationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[60] p-4"><div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg relative"><h3 class="text-2xl font-bold text-blue-600 mb-4">Consult Irrigation Agent</h3><p class="text-gray-600 mb-4">Describe your irrigation concern and upload an image of the soil or plant for a personalized analysis.</p><textarea class="w-full p-2 border border-gray-300 rounded-lg h-24" placeholder="e.g., The leaves are starting to wilt..."></textarea><div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Upload Image (Optional)</label><div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"><div class="space-y-1 text-center"><svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="flex text-sm text-gray-600"><label for="irrigation-file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500"><span>Upload a file</span><input id="irrigation-file-upload" type="file" class="sr-only"></label><p class="pl-1">or drag and drop</p></div><p class="text-xs text-gray-500">PNG, JPG up to 10MB</p></div></div></div><div class="mt-6 flex justify-end space-x-4"><button onclick="closeModal('irrigationModal')" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300">Cancel</button><button class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600">Submit</button></div><button onclick="closeModal('irrigationModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button></div></div>
+    <div id="fertilizationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[60] p-4"><div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg relative"><h3 class="text-2xl font-bold text-green-600 mb-4">Consult Fertilization Agent</h3><p class="text-gray-600 mb-4">Describe your plant's condition and upload a photo for a tailored fertilizer recommendation.</p><textarea class="w-full p-2 border border-gray-300 rounded-lg h-24" placeholder="e.g., The older leaves are turning yellow..."></textarea><div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Upload Image (Optional)</label><div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"><div class="space-y-1 text-center"><svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="flex text-sm text-gray-600"><label for="fertilizer-file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-green-600 hover:text-green-500"><span>Upload a file</span><input id="fertilizer-file-upload" type="file" class="sr-only"></label><p class="pl-1">or drag and drop</p></div><p class="text-xs text-gray-500">PNG, JPG up to 10MB</p></div></div></div><div class="mt-6 flex justify-end space-x-4"><button onclick="closeModal('fertilizationModal')" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300">Cancel</button><button class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600">Submit</button></div><button onclick="closeModal('fertilizationModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button></div></div>
+    <div id="pestModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[60] p-4"><div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg relative"><h3 class="text-2xl font-bold text-red-600 mb-4">Consult Pest & Disease Agent</h3><p class="text-gray-600 mb-4">Describe the symptoms and upload a photo of the affected plant or pest for identification and treatment advice.</p><textarea class="w-full p-2 border border-gray-300 rounded-lg h-24" placeholder="e.g., I'm seeing small white insects under the leaves..."></textarea><div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Upload Image (Optional)</label><div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"><div class="space-y-1 text-center"><svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="flex text-sm text-gray-600"><label for="pest-file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-red-600 hover:text-red-500"><span>Upload a file</span><input id="pest-file-upload" type="file" class="sr-only"></label><p class="pl-1">or drag and drop</p></div><p class="text-xs text-gray-500">PNG, JPG up to 10MB</p></div></div></div><div class="mt-6 flex justify-end space-x-4"><button onclick="closeModal('pestModal')" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300">Cancel</button><button class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600">Submit</button></div><button onclick="closeModal('pestModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button></div></div>
+    <div id="askQuestionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[60] p-4"><div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl relative"><h3 class="text-2xl font-bold text-gray-800 mb-4">Ask the Community</h3><input type="text" placeholder="Question Title (e.g., How to treat yellow leaves on rice?)" class="w-full p-2 border border-gray-300 rounded-lg"><textarea class="w-full p-2 border border-gray-300 rounded-lg h-32 mt-4" placeholder="Describe your issue in detail..."></textarea><div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Add Tags (Optional)</label><input type="text" placeholder="e.g., rice, pest, deficiency" class="w-full p-2 border border-gray-300 rounded-lg"></div><div class="mt-6 flex justify-end space-x-4"><button onclick="closeModal('askQuestionModal')" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300">Cancel</button><button class="bg-green-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-700">Post Question</button></div><button onclick="closeModal('askQuestionModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button></div></div>
+    <div id="chatbotModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-end justify-end z-[60] p-4 sm:p-6"><div class="bg-white rounded-lg shadow-xl w-full max-w-md flex flex-col h-full max-h-[70vh]"><div class="flex items-center justify-between p-4 bg-green-600 text-white rounded-t-lg"><h3 class="text-xl font-bold">Krishi Sahayak</h3><button onclick="closeModal('chatbotModal')" class="text-white hover:text-gray-200 text-2xl font-bold">&times;</button></div><div class="flex-1 p-4 space-y-4 overflow-y-auto"><div class="flex justify-start"><div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-xs">Hello! How can I help you today? Ask me a question or use the microphone.</div></div><div class="flex justify-end"><div class="bg-green-100 text-green-900 p-3 rounded-lg max-w-xs">When should I plant my rice crop?</div></div><div class="flex justify-start"><div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-xs">For Khardaha, West Bengal, the ideal time for Kharif rice is mid-June to early July.</div></div></div><div class="p-4 border-t border-gray-200 bg-white"><div class="flex items-center space-x-2"><input type="text" placeholder="Type or say something..." class="flex-1 w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"><button class="p-3 bg-gray-200 rounded-lg hover:bg-gray-300"><svg class="w-6 h-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg></button><button class="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg></button></div></div></div></div>
+
+    <script>
+        // TRANSLATION DATA
+        const translations = {
+            en: {
+                appName: "Krishi Drishti",
+                navFeatures: "Features",
+                navBenefits: "Benefits",
+                getStarted: "Get Started",
+                heroTitle: "Empowering Farmers with AI-Powered Insights",
+                heroSubtitle: "Krishi Drishti provides accurate crop yield predictions and personalized recommendations to help you make smarter, data-driven farming decisions for a bountiful harvest.",
+                exploreFeatures: "Explore Features",
+                voiceTitle: "Have a Question? Just Ask.",
+                voiceSubtitle: "No need to type. Just press the button and speak your problem in your own language.",
+                micStatus: "Click to Speak",
+                featuresTitle: "A Look Inside Krishi Drishti",
+                featuresSubtitle: "An interactive preview of your personalized farming dashboard.",
+                tabDashboard: "Dashboard",
+                tabWeather: "Weather",
+                tabAdvisory: "Advisory",
+                tabMarket: "Market",
+                tabInsurance: "Insurance",
+                tabCommunity: "Community",
+                smsTitle: "Stay Informed, Even Offline",
+                smsSubtitle: "Receive critical alerts and advisories directly on your mobile phone via SMS, ensuring you never miss an important update, even without an internet connection.",
+                benefitsTitle: "Benefits for Your Farm",
+                benefitsSubtitle: "Experience tangible improvements in every aspect of your farming.",
+                benefitEconomic: "Economic",
+                benefitEconomic1: "✓ Increase productivity by 10-20%",
+                benefitEconomic2: "✓ Reduce resource costs",
+                benefitEconomic3: "✓ Improve market planning",
+                benefitEnvironmental: "Environmental",
+                benefitEnvironmental1: "✓ Promote water conservation",
+                benefitEnvironmental2: "✓ Minimize chemical usage",
+                benefitEnvironmental3: "✓ Support sustainable farming",
+                benefitSocial: "Social",
+                benefitSocial1: "✓ Empowerment through data",
+                benefitSocial2: "✓ Reduce farmer stress",
+                benefitSocial3: "✓ Enhance community resilience",
+                benefitEducational: "Educational",
+                benefitEducational1: "✓ Learn sustainable practices",
+                benefitEducational2: "✓ Access training materials",
+                benefitEducational3: "✓ Share knowledge with peers",
+                ctaTitle: "Ready to Transform Your Farming?",
+                ctaSubtitle: "Join Krishi Drishti today and take the first step towards a more predictable and profitable future.",
+                signUpNow: "Sign Up Now",
+                footerSlogan: "AI-Powered Farming Solutions",
+                footerRights: "&copy; 2025 Team Devengers. All Rights Reserved."
+            },
+            hi: {
+                appName: "कृषि दृष्टि",
+                navFeatures: "विशेषताएँ",
+                navBenefits: "लाभ",
+                getStarted: "शुरू हो जाओ",
+                heroTitle: "एआई-संचालित अंतर्दृष्टि के साथ किसानों को सशक्त बनाना",
+                heroSubtitle: "कृषि दृष्टि सटीक फसल उपज की भविष्यवाणी और व्यक्तिगत सिफारिशें प्रदान करती है ताकि आपको भरपूर फसल के लिए बेहतर, डेटा-संचालित कृषि निर्णय लेने में मदद मिल सके।",
+                exploreFeatures: "विशेषताओं का अन्वेषण करें",
+                voiceTitle: "कोई प्रश्न है? बस पूछें।",
+                voiceSubtitle: "टाइप करने की आवश्यकता नहीं है। बस बटन दबाएं और अपनी समस्या अपनी भाषा में बोलें।",
+                micStatus: "बोलने के लिए क्लिक करें",
+                featuresTitle: "कृषि दृष्टि के अंदर एक नज़र",
+                featuresSubtitle: "आपके व्यक्तिगत खेती डैशबोर्ड का एक इंटरैक्टिव पूर्वावलोकन।",
+                tabDashboard: "डैशबोर्ड",
+                tabWeather: "मौसम",
+                tabAdvisory: "सलाह",
+                tabMarket: "बाजार",
+                tabInsurance: "बीमा",
+                tabCommunity: "समुदाय",
+                smsTitle: "ऑफ़लाइन होने पर भी सूचित रहें",
+                smsSubtitle: "अपने मोबाइल फोन पर सीधे एसएमएस के माध्यम से महत्वपूर्ण अलर्ट और सलाह प्राप्त करें, यह सुनिश्चित करते हुए कि आप इंटरनेट कनेक्शन के बिना भी कोई महत्वपूर्ण अपडेट न चूकें।",
+                benefitsTitle: "आपके खेत के लिए लाभ",
+                benefitsSubtitle: "अपनी खेती के हर पहलू में ठोस सुधार का अनुभव करें।",
+                benefitEconomic: "आर्थिक",
+                benefitEconomic1: "✓ उत्पादकता 10-20% बढ़ाएँ",
+                benefitEconomic2: "✓ संसाधन लागत कम करें",
+                benefitEconomic3: "✓ बाजार योजना में सुधार करें",
+                benefitEnvironmental: "पर्यावरणीय",
+                benefitEnvironmental1: "✓ जल संरक्षण को बढ़ावा दें",
+                benefitEnvironmental2: "✓ रासायनिक उपयोग को कम करें",
+                benefitEnvironmental3: "✓ टिकाऊ खेती का समर्थन करें",
+                benefitSocial: "सामाजिक",
+                benefitSocial1: "✓ डेटा के माध्यम से सशक्तिकरण",
+                benefitSocial2: "✓ किसान तनाव कम करें",
+                benefitSocial3: "✓ सामुदायिक लचीलापन बढ़ाएँ",
+                benefitEducational: "शैक्षिक",
+                benefitEducational1: "✓ टिकाऊ प्रथाओं को जानें",
+                benefitEducational2: "✓ प्रशिक्षण सामग्री तक पहुँचें",
+                benefitEducational3: "✓ साथियों के साथ ज्ञान साझा करें",
+                ctaTitle: "अपनी खेती को बदलने के लिए तैयार हैं?",
+                ctaSubtitle: "आज ही कृषि दृष्टि से जुड़ें और एक अधिक अनुमानित और लाभदायक भविष्य की ओर पहला कदम बढ़ाएँ।",
+                signUpNow: "अभी साइन अप करें",
+                footerSlogan: "एआई-संचालित कृषि समाधान",
+                footerRights: "&copy; 2025 टीम देवेंजर्स। सर्वाधिकार सुरक्षित।"
+            },
+            bn: {
+                appName: "কৃষি দৃষ্টি",
+                navFeatures: "বৈশিষ্ট্য",
+                navBenefits: "সুবিধাদি",
+                getStarted: "এবার শুরু করা যাক",
+                heroTitle: "এআই-চালিত অন্তর্দৃষ্টি দিয়ে কৃষকদের ক্ষমতায়ন",
+                heroSubtitle: "কৃষি দৃষ্টি সঠিক ফসল ফলনের পূর্বাভাস এবং ব্যক্তিগতকৃত সুপারিশ প্রদান করে যাতে আপনাকে একটি প্রচুর ফসলের জন্য স্মার্ট, ডেটা-চালিত কৃষি সিদ্ধান্ত নিতে সহায়তা করে।",
+                exploreFeatures: "বৈশিষ্ট্যগুলি অন্বেষণ করুন",
+                voiceTitle: "প্রশ্ন আছে? শুধু জিজ্ঞাসা করুন।",
+                voiceSubtitle: "টাইপ করার দরকার নেই। শুধু বোতাম টিপুন এবং আপনার নিজের ভাষায় আপনার সমস্যা বলুন।",
+                micStatus: "কথা বলতে ক্লিক করুন",
+                featuresTitle: "কৃষি দৃষ্টির ভিতরে এক ঝলক",
+                featuresSubtitle: "আপনার ব্যক্তিগতকৃত কৃষি ড্যাশবোর্ডের একটি ইন্টারেক্টিভ প্রিভিউ।",
+                tabDashboard: "ড্যাশবোর্ড",
+                tabWeather: "আবহাওয়া",
+                tabAdvisory: "উপদেশ",
+                tabMarket: "বাজার",
+                tabInsurance: "বীমা",
+                tabCommunity: "সম্প্রদায়",
+                smsTitle: "অফলাইনেও অবগত থাকুন",
+                smsSubtitle: "আপনার মোবাইল ফোনে সরাসরি এসএমএসের মাধ্যমে সমালোচনামূলক সতর্কতা এবং পরামর্শ গ্রহণ করুন, যাতে আপনি ইন্টারনেট সংযোগ ছাড়াই কোনও গুরুত্বপূর্ণ আপডেট মিস না করেন।",
+                benefitsTitle: "আপনার খামারের জন্য সুবিধাদি",
+                benefitsSubtitle: "আপনার কৃষিকাজের প্রতিটি ক্ষেত্রে বাস্তব উন্নতি অনুভব করুন।",
+                benefitEconomic: "অর্থনৈতিক",
+                benefitEconomic1: "✓ উৎপাদনশীলতা ১০-২০% বৃদ্ধি করুন",
+                benefitEconomic2: "✓ সম্পদের খরচ কমান",
+                benefitEconomic3: "✓ বাজার পরিকল্পনা উন্নত করুন",
+                benefitEnvironmental: "পরিবেশগত",
+                benefitEnvironmental1: "✓ জল সংরক্ষণে উৎসাহ দিন",
+                benefitEnvironmental2: "✓ রাসায়নিক ব্যবহার হ্রাস করুন",
+                benefitEnvironmental3: "✓ টেকসই কৃষি সমর্থন করুন",
+                benefitSocial: "সামাজিক",
+                benefitSocial1: "✓ ডেটার মাধ্যমে ক্ষমতায়ন",
+                benefitSocial2: "✓ কৃষকের মানসিক চাপ কমান",
+                benefitSocial3: "✓ সম্প্রদায়ের স্থিতিস্থাপকতা বাড়ান",
+                benefitEducational: "শিক্ষাগত",
+                benefitEducational1: "✓ টেকসই অভ্যাস শিখুন",
+                benefitEducational2: "✓ প্রশিক্ষণ উপকরণ অ্যাক্সেস করুন",
+                benefitEducational3: "✓ সহকর্মীদের সাথে জ্ঞান ভাগ করুন",
+                ctaTitle: "আপনার কৃষিকাজ পরিবর্তন করতে প্রস্তুত?",
+                ctaSubtitle: "আজই কৃষি দৃষ্টিতে যোগ দিন এবং আরও অনুমানযোগ্য এবং লাভজনক ভবিষ্যতের দিকে প্রথম পদক্ষেপ নিন।",
+                signUpNow: "এখন সাইন আপ করুন",
+                footerSlogan: "এআই-চালিত কৃষি সমাধান",
+                footerRights: "&copy; 2025 টিম দেবেনজার্স। সর্বস্বত্ব সংরক্ষিত।"
+            }
+        };
+
+        // PAGE LOADER SCRIPT
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.classList.add('hidden');
+            }, 800); // Adjusted to match the smoother CSS transition
+        });
+
+        // LANGUAGE SELECTOR SCRIPT
+        const langContainer = document.getElementById('language-dropdown-container');
+        const langButton = document.getElementById('language-button');
+        const langOptions = document.getElementById('language-options');
+        const selectedLangSpan = document.getElementById('selected-language');
+        let currentLang = 'en'; // Default language
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const translation = translations[lang];
+            document.querySelectorAll('[data-translate-key]').forEach(el => {
+                const key = el.dataset.translateKey;
+                if (translation[key]) {
+                    el.innerHTML = translation[key];
+                }
+            });
+        }
+
+        langButton.addEventListener('click', () => langOptions.classList.toggle('hidden'));
+        document.addEventListener('click', e => {
+            if (!langContainer.contains(e.target)) {
+                langOptions.classList.add('hidden');
+            }
+        });
+        langOptions.addEventListener('click', e => {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                const lang = e.target.dataset.lang;
+                const langName = e.target.textContent;
+                selectedLangSpan.textContent = langName.split(' ')[0];
+                changeLanguage(lang);
+                langOptions.classList.add('hidden');
+            }
+        });
+        
+        // FEATURES TAB SCRIPT
+        const tabs = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function activateTab(tabId) {
+            tabs.forEach(button => {
+                if (button.dataset.tab === tabId) {
+                    button.classList.add('border-green-600', 'text-green-600');
+                    button.classList.remove('border-transparent', 'hover:text-gray-600', 'hover:border-gray-300');
+                } else {
+                    button.classList.remove('border-green-600', 'text-green-600');
+                    button.classList.add('border-transparent', 'hover:text-gray-600', 'hover:border-gray-300');
+                }
+            });
+            tabContents.forEach(content => {
+                content.id === tabId ? content.classList.remove('hidden') : content.classList.add('hidden');
+            });
+        }
+        tabs.forEach(button => button.addEventListener('click', () => activateTab(button.dataset.tab)));
+        // Activate the first tab by default
+        if (tabs.length > 0) {
+            activateTab(tabs[0].dataset.tab);
+        }
+        
+        // VOICE ASSISTANT SCRIPT
+        const micButton = document.getElementById('mic-button');
+        const micStatus = document.getElementById('mic-status');
+        micButton.addEventListener('click', () => {
+            if (micButton.classList.contains('listening')) {
+                micButton.classList.remove('listening', 'bg-red-600');
+                micButton.classList.add('bg-green-600');
+                micStatus.textContent = translations[currentLang].micStatus;
+            } else {
+                micButton.classList.add('listening', 'bg-red-600');
+                micButton.classList.remove('bg-green-600');
+                micStatus.textContent = 'Listening... Click to Stop';
+            }
+        });
+        
+        // MODAL SCRIPT
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if(modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal(modalId) {
+             const modal = document.getElementById(modalId);
+            if(modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', e => {
+            if (e.key === "Escape") {
+                document.querySelectorAll('.fixed.inset-0.flex').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
